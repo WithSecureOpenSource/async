@@ -538,7 +538,10 @@ static void report_ancillary(tcp_conn_t *conn, uint8_t *ap, size_t anclen)
 static uint8_t *flatten_ancillary_data(tcp_conn_t *conn, size_t ancillary_size,
                                        unsigned anc_count)
 {
-    uint8_t *ancillary = fsalloc(ancillary_size);
+    /* ancillary_size includes alignment padding after each message. The
+     * padding is not filled in below but it is part of the buffer that
+     * is passed to sendmsg(2), so it must not be left uninitialized. */
+    uint8_t *ancillary = fscalloc(1, ancillary_size);
     uint8_t *ap = ancillary;
     struct cmsghdr *fd_cp = NULL;
     unsigned fd_count;          /* valid if fd_cp != NULL */
